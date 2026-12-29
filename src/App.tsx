@@ -1,6 +1,7 @@
 import { ClickSpark } from './components/fx/ClickSpark'
 import { Cursor } from './components/ui/Cursor'
 import { DotNav } from './components/ui/DotNav'
+import { Footer } from './components/ui/Footer'
 import { LangToggle } from './components/ui/LangToggle'
 import { ScrollProgress } from './components/ui/ScrollProgress'
 import { Hero } from './components/sections/Hero'
@@ -21,6 +22,7 @@ export default function App() {
       <LangToggle />
       <DotNav />
       <Cursor />
+      <Footer />
       <div aria-hidden className="grain" />
 
       <main>
