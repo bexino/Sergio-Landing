@@ -70,7 +70,7 @@ export const content: Record<Lang, Copy> = {
       body: 'A free and open-source Chinese variable font.',
     },
     specs: {
-      title: 'Three sources, one axis',
+      title: 'Efficient & Pragmatic.',
       items: [
         {
           label: 'Sources',
