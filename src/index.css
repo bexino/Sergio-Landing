@@ -1,0 +1,352 @@
+@import 'tailwindcss';
+
+/* ---------- 字体 ---------- */
+@font-face {
+  font-family: 'Sergio Sans SC';
+  src: url('/fonts/Sergio-Sans-SC-subset.woff2') format('woff2');
+  font-weight: 150 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Sergio Sans SC';
+  src: url('/fonts/Sergio-Sans-SC-Italic-subset.woff2') format('woff2');
+  font-weight: 150 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ---------- 设计令牌 ---------- */
+:root {
+  --bg: #0c0c0c;
+  --bg-soft: #141414;
+  --ink: #f6f1ea;
+  --muted: rgba(246, 241, 234, 0.62);
+  --faint: rgba(246, 241, 234, 0.16);
+  --brand: #ff5200;
+  --brand-soft: #ff8a3d;
+  --cool: #6d5bff;
+  --font: 'Sergio Sans SC', 'Source Han Sans SC', 'PingFang SC', 'Microsoft YaHei',
+    system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-variation-settings: 'wght' 330;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scrollbar-width: none;
+  /* 原生吸附只做「靠近才吸」的兜底：Lenis 接管时用 lenis/snap 做强制整屏吸附，
+     触屏设备上强制吸附会把高于视口的一屏锁死，所以这里用 proximity */
+  scroll-snap-type: y proximity;
+  scroll-behavior: smooth;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  body {
+    cursor: auto;
+  }
+}
+
+::selection {
+  background: var(--brand);
+  color: #0c0c0c;
+}
+
+/* ---------- 版式 ---------- */
+.page {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(3rem, 9vh, 7rem) clamp(1.5rem, 6vw, 6rem);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.page-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.25rem, 3.2vh, 2.5rem);
+  text-align: center;
+}
+
+.title-xl {
+  font-size: clamp(2.75rem, 9.5vw, 9.5rem);
+  line-height: 0.92;
+  letter-spacing: -0.035em;
+  font-variation-settings: 'wght' 700;
+  text-wrap: balance;
+}
+
+.title-lg {
+  font-size: clamp(2.25rem, 6.2vw, 5.75rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  font-variation-settings: 'wght' 630;
+  text-wrap: balance;
+}
+
+.body-copy {
+  max-width: 46ch;
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
+  line-height: 1.65;
+  color: var(--muted);
+  font-variation-settings: 'wght' 330;
+  text-wrap: pretty;
+}
+
+.hero-title {
+  font-size: clamp(3.4rem, 15.5vw, 17rem);
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+/* ---------- 通用装饰 ---------- */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.halftone {
+  background-image: radial-gradient(circle at center, currentColor 1.4px, transparent 1.5px);
+  background-size: 12px 12px;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% center;
+  }
+  100% {
+    background-position: -200% center;
+  }
+}
+
+@keyframes float-slow {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes spin-slow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-float {
+  animation: float-slow 7s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 40s linear infinite;
+}
+
+/* 桌面端由 useSnapScroll 接管滚动后，关闭 CSS 原生吸附与平滑滚动，避免和逐帧动画打架 */
+html.snap-active {
+  scroll-snap-type: none;
+  scroll-behavior: auto;
+}
+
+/* ---------- 字重呼吸：让静态字形也「活」起来 ---------- */
+@keyframes wght-wave {
+  0%,
+  100% {
+    font-variation-settings: 'wght' 150;
+  }
+  50% {
+    font-variation-settings: 'wght' 700;
+  }
+}
+
+.wght-wave {
+  animation: wght-wave 4.6s ease-in-out infinite;
+}
+
+/* ---------- 字重 / 倾斜滑杆 ---------- */
+.sergio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.sergio-range:focus-visible {
+  outline: 1px solid var(--brand);
+  outline-offset: 4px;
+  border-radius: 999px;
+}
+
+.sergio-range::-webkit-slider-runnable-track {
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--brand) var(--fill, 30%),
+    rgba(246, 241, 234, 0.18) var(--fill, 30%)
+  );
+}
+
+.sergio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -10px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 0 0 6px rgba(255, 82, 0, 0.16);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.sergio-range:hover::-webkit-slider-thumb {
+  transform: scale(1.15);
+  box-shadow: 0 0 0 11px rgba(255, 82, 0, 0.2);
+}
+
+.sergio-range::-moz-range-track {
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(246, 241, 234, 0.18);
+}
+
+.sergio-range::-moz-range-progress {
+  height: 2px;
+  border-radius: 999px;
+  background: var(--brand);
+}
+
+.sergio-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+/* ---------- 竖排样张：显式给行内尺寸，让每段正好排成一列 ---------- */
+.vertical-specimen {
+  /* 字号跟着可用高度走：16 个字一列，行高按 1.5em 留余量，竖排时字距比预期宽 */
+  --fs: min(clamp(1.25rem, 2.2vw, 2.2rem), calc((100dvh - 8rem) / 24));
+  writing-mode: vertical-rl;
+  font-size: var(--fs);
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  height: calc(16 * 1.5 * var(--fs));
+}
+
+.vertical-specimen p {
+  font-variation-settings: 'wght' var(--w, 330);
+  transition: font-variation-settings 500ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.vertical-specimen:hover p {
+  font-variation-settings: 'wght' 700;
+}
+
+/* ---------- 字号阶梯：单位随视口缩放 ---------- */
+.scale-unit {
+  --u: min(1.05vw, 1.7vh);
+}
+
+@media (max-width: 768px) {
+  /* 移动端受宽度限制，放大单位并允许换行，瀑布才不会缩成一团 */
+  .scale-unit {
+    --u: 1.55vw;
+  }
+}
+
+/* ---------- 无限滚动字带 ---------- */
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  animation: marquee 40s linear infinite;
+  will-change: transform;
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
+}
+
+/* ---------- 标点网格：字重由 CSS 变量驱动，悬停加粗 ---------- */
+.cell-glyph {
+  font-variation-settings: 'wght' var(--w, 330);
+  transition:
+    font-variation-settings 420ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 300ms ease;
+}
+
+.group:hover .cell-glyph {
+  font-variation-settings: 'wght' 700;
+}
+
+/* 减少动效偏好：关闭装饰性动画 */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-float,
+  .animate-spin-slow,
+  .wght-wave,
+  .marquee-track {
+    animation: none !important;
+  }
+}

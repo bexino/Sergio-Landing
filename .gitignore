@@ -1,0 +1,11 @@
+node_modules
+dist
+dist-ssr
+.tmp-fonts
+*.local
+.DS_Store
+.vite
+*.log
+.idea
+.vscode/*
+!.vscode/extensions.json

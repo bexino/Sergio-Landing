@@ -1,0 +1,85 @@
+# Sergio Sans SC（切科黑体）落地页
+
+中英双语可切换的产品落地页，React 19 + TypeScript + Vite 7 + Tailwind CSS 4。
+整页按「一屏一页」组织：第二屏是规格表，其余六屏都是纯字体构成，视觉全部交给动效。
+
+## 运行
+
+```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # 类型检查 + 产出 dist/
+npm run preview  # 预览构建产物
+```
+
+## 目录
+
+```
+src/
+  i18n/          中英文案（content.ts）与语言上下文（lang.tsx）
+  components/
+    fx/          动效组件：WebGL 着色器背景、字重邻近、聚光/倾斜卡片、磁吸、点击火花等
+    sections/    七屏：封面 / 规格表 / 字重阶梯 / 字号阶梯 / 中英混排 / 斜体字带 / 标点网格
+    ui/          页面骨架、光标、进度条、圆点分页、语言切换、图标
+  lib/           整屏翻页控制（滚轮 / 键盘 / 圆点导航）
+scripts/
+  build-fonts.py 从可变字体裁出落地页字形子集（WOFF2）
+public/fonts/    页面实际用到的字体子集（正体 + 斜体）
+```
+
+## 字体
+
+落地页用到的字体子集由 `scripts/build-fonts.py` 生成：
+
+- 扫描 `src/` 与 `index.html` 中出现过的字符，只裁这些字形；
+- 保留 `wght` 可变轴（150–700）与全部 OpenType 特性；
+- 产物约 245 KB（正体）+ 265 KB（斜体），相比完整 VF（WOFF2 约 15 MB）小一个数量级。
+
+**改动文案后必须重新生成子集**，否则新增汉字会回退到系统字体：
+
+```bash
+# 需要 fonttools + brotli；Sergio-Sans-SC 仓库自带 .venv
+"D:/Personal/Documents/antigravity/Sergio-Sans-SC/.venv/Scripts/python.exe" scripts/build-fonts.py
+```
+
+子集字体同样按 SIL OFL 1.1 分发，版权归原作者，详见字体仓库的 LICENSE 与 NOTICE。
+
+## 动效与第三方库
+
+| 用途 | 库 | 许可 |
+| --- | --- | --- |
+| 动画编排 | [motion](https://motion.dev) | MIT |
+| 样式 | [Tailwind CSS](https://tailwindcss.com) | MIT |
+| 图标 | [@mdi/js](https://github.com/Templarian/MaterialDesignIcons-JS)（Material Design Icons） | MIT |
+
+图标走 `@mdi/js` 的 SVG 路径，按需 tree-shake，不加载图标字体。
+
+整屏翻页是自己写的（`src/lib/useSnapScroll.ts`）：一次滚轮手势或一次方向键走一屏，
+动画期间忽略后续输入；触屏设备与「减少动效」偏好下自动退回原生滚动 + CSS 吸附。
+试过 `lenis/snap`，真实鼠标滚轮一次只发 100px，会被判定为离上一个吸附点更近而拉回原位，页面翻不动。
+
+`src/components/fx/` 下的组件（Aurora、LightRays、Contour、DotGrid、SplitText、Magnet、
+ClickSpark、SpotlightCard、TiltedCard、VariableProximity）参考了
+[react-bits](https://github.com/DavidHDev/react-bits)（MIT）的实现思路，
+均为原生 WebGL / Canvas 2D / motion 重写，未引入 ogl、three 等额外依赖。
+
+## 页面结构
+
+全站只有第二屏带说明文字（规格表），其余六屏都是纯字体构成：
+
+| 屏 | 内容 | 排法 |
+| --- | --- | --- |
+| 封面 | 名称 + 一句话 | 巨字 + 字重随鼠标距离变化 |
+| 规格表 | 六项特性 + 下载入口 | 图标 + 标签 + 大号数值 + 小号注释，发丝线网格，等高线背景 |
+| 字重阶梯 | 同一行字 × 6 个命名实例 | 阶梯缩进，鼠标靠近变粗 |
+| 字号阶梯 | 同一行字 × 1.4 模数比 | 左对齐瀑布 |
+| 中英混排 | 千字文 + 西文样张 | 竖排中文 × 横排西文 |
+| 斜体字带 | 正体与斜体交错 | 三行反向无限滚动，悬停暂停 |
+| 标点网格 | 全角标点、破折号、数字 | 12 格构成，悬停加粗 |
+
+## 部署
+
+`npm run build` 产出纯静态 `dist/`，可直接丢到任意静态托管。
+`vite.config.ts` 使用相对 `base: './'`，产物放在域名根目录或子路径（如 GitHub Pages 的 `/Sergio-Landing/`）都能正常加载字体与资源。
+
+推送到 `main` 后，`.github/workflows/deploy-pages.yml` 会自动构建并发布到 GitHub Pages。
