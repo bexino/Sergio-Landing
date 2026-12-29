@@ -9,3 +9,6 @@ dist-ssr
 .idea
 .vscode/*
 !.vscode/extensions.json
+
+scf-dist
+scf.zip
